@@ -1,4 +1,4 @@
-/*! Package:json-export-worker-script: 2.3.0-dev.d01daaa - "d01daaa4a981acfdd31d038ba70957898e6250fb" - 2026-11-26T18:19:58.573Z */
+/*! Package:json-export-worker-script: 2.3.0-dev.ef5b510 - "ef5b510365c67a3c7ade762bdc44033664e64589" - 2026-12-02T12:20:43.607Z */
 /*
  * ATTENTION: An "eval-source-map" devtool has been used.
  * This devtool is neither made for production nor for readable output files.
