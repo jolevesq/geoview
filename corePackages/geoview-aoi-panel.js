@@ -1,4 +1,4 @@
-/*! Package:geoview-aoi-panel: 2.3.0-dev.81adc47 - "81adc471d2b12812da95d60a428a1e182a452536" - 2026-12-03T13:51:20.147Z */
+/*! Package:geoview-aoi-panel: 2.3.0-dev.0f2421f - "0f2421f64e01bd69512b5a3ceabe45894603d293" - 2026-12-03T14:26:58.421Z */
 "use strict";
 /*
  * ATTENTION: An "eval-source-map" devtool has been used.
