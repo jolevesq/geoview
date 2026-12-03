@@ -745,9 +745,11 @@ its expected error. Finalizers restore the host width, map target, and usable vi
 
 #### Feature Info Configuration
 
-| Method                                | Type | Description                                                                                                                                                    |
-| ------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `testDetailsForGeoJSONOntarioAlberta` | test | Test Ontario/Alberta Details queries, layer/item visibility, feature zoom, nameField configuration, summary:false field exclusion, and custom field aliases... |
+| Method                                          | Type | Description                                                                                                                                                    |
+| ----------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `testDetailsForGeoJSONOntarioAlberta`           | test | Test Ontario/Alberta Details queries, layer/item visibility, feature zoom, nameField configuration, summary:false field exclusion, and custom field aliases... |
+| `testCoordinateInfoConfig`                      | test | Default settings and all initial-state/switch combinations; verifies the entry is rendered when enabled                                                         |
+| `testCoordinateInfoManualActivationBeforeClick` | test | Enables coordinate info before a click, checks rendered entry/placeholders, verifies off removes it, then checks a post-click feature                           |
 
 #### 3.2.2 Initial View
 
@@ -769,11 +771,14 @@ its expected error. Finalizers restore the host width, map target, and usable vi
 
 [↑ Back to top](#table-of-contents)
 
-| Method                                          | Type | Description                                                                                    |
-| ----------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------- |
-| `testViewSettingsZoomConstraints`               | test | Test viewSettings minZoom and maxZoom constraints                                              |
-| `testViewSettingsInitialViewVsHomeView`         | test | Test initialView sets zoom = 7, zoomToInitialExtent() changes zoom to 4 (homeView)             |
-| `testViewSettingsHomeButtonNavigatesToHomeView` | test | Test zoomToInitialExtent() navigates center to homeView coordinates ≈ [-95, 60] with tolerance |
+| Method                                          | Type | Description                                                                                                           |
+| ----------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------- |
+| `testViewSettingsZoomConstraints`               | test | Test viewSettings minZoom and maxZoom constraints                                                                     |
+| `testViewSettingsInitialViewVsHomeView`         | test | Test initialView sets zoom = 7, zoomToInitialExtent() changes zoom to 4 (homeView)                                    |
+| `testViewSettingsHomeButtonNavigatesToHomeView` | test | Test zoomToInitialExtent() navigates center to homeView coordinates ≈ [-95, 60] with tolerance                        |
+| `testViewSettingsRotation`                      | test | Rotation controls and view constraints with configured non-zero rotation enabled and disabled, including reprojection |
+| `testNoGeometryBasemapLabels`                   | test | Labels-only basemaps and tile metadata/attribution in LCC, Web Mercator, and North Pole LAEA; no labels when disabled |
+| `testNoGeometryBasemapLabelsFromConfig`         | test | A map configured with a labels-only no-geometry basemap renders its label layer and attribution                       |
 
 #### 3.2.5 Overview Map
 
