@@ -107,7 +107,7 @@
     "focusMap": "Press Ctrl+M to focus the map.",
     "mouse": {
       "point": "Click to place a point.",
-      "text": "Click to place text, then type your text. Press Shift+Enter to add a line. Press Enter to finish entering the text (you can then move or resize it), then Esc to finish the feature. Esc before Enter keeps the default text.",
+      "text": "Click to place text, then type your text. Press Shift+Enter to add a line. Click on the map outside the text to apply your changes and finish the feature. Enter is not required.",
       "center": "Click to set the center.",
       "radius": "Click to set the size and finish. Press Esc to cancel.",
       "firstCorner": "Click to set the first corner.",
@@ -660,7 +660,7 @@
       "basemapTakingLongTime": "The basemap is taking a long time to respond...",
       "metadataTakingLongTime": "The metadata for the layer '{{layerName}}' is taking longer than expected to fetch...",
       "metadatasTakingLongTime": "The metadata for some layers is taking longer than expected to fetch...",
-      "vectorTileUnsupportedProjection": "The vector tile '{{layerName}}' doesn't support the map projection, consider turning its visibility off.",
+      "vectorTileUnsupportedProjection": "The vector tile '{{layerName}}' is displayed in a projection different from its source; rendering may be degraded.",
       "basemapLayerCreationError": "Error creating {{basemapType}} basemap.",
       "kmlLayerWarning": "The KML layer '{{layerName}}' will not have proper symbols in the panels or entries in the data table.",
       "layerCRSNotSupported": "The spatial reference of the map '{{mapProj}}' is not officially supported by the layer '{{layerName}}'. GeoView will still attempt to load the layer on the map, but it might be misaligned.",
