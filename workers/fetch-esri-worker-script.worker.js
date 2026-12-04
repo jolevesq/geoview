@@ -1,4 +1,4 @@
-/*! Package:fetch-esri-worker-script: 2.3.0-dev.ad826cf - "ad826cfb0ff3373c0683a614e63f4281d25c6108" - 2026-12-03T19:56:21.641Z */
+/*! Package:fetch-esri-worker-script: 2.3.0-dev.a9ae9ab - "a9ae9ab6860ad1e3c95f0fdca74971e5cc880bc4" - 2026-12-04T16:06:31.182Z */
 /*
  * ATTENTION: An "eval-source-map" devtool has been used.
  * This devtool is neither made for production nor for readable output files.
