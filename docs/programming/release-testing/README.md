@@ -157,7 +157,7 @@ Each release gets its own issue. Previous release test results are preserved as 
 | 14  | [14-map-info.md](14-map-info.md)                               | Map info bar, attribution, tooltips                                   | 5 min        | 9 (0/0/9)            |
 | 15  | [15-export.md](15-export.md)                                   | Export modal, options, edge cases, formats                            | 15 min       | 27 (0/0/27)          |
 | 16  | [16-initial-settings.md](16-initial-settings.md)               | Initial controls, states, cascading, filters, combos                  | 20 min       | 52 (29/16/7)         |
-| 17a | [17a-package-time-slider.md](17a-package-time-slider.md)       | Time slider, all layer types, custom slider                           | 15 min       | 20 (0/0/20)          |
+| 17a | [17a-package-time-slider.md](17a-package-time-slider.md)       | Time slider, all layer types, custom slider                           | 15 min       | 20 (0/1/19)          |
 | 17b | [17b-package-geochart.md](17b-package-geochart.md)             | Geochart, all chart types, slider/stepper                             | 10 min       | 11 (0/0/11)          |
 | 17c | [17c-package-swiper.md](17c-package-swiper.md)                 | Swiper, add/remove layers, orientation, rotation, resize, interactive | 15 min       | 20 (3/7/10)          |
 | 17d | [17d-package-panels.md](17d-package-panels.md)                 | About, AOI, Custom Legend, STAC Browser panels                        | 15 min       | 31 (0/4/27)          |

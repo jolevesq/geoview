@@ -76,7 +76,7 @@ This catalog lists every test by group, suite, and tester. Each entry gives the 
 
 | Group             | Suite                   | Tester(s)                                                                                       | Execution                     |
 | ----------------- | ----------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------- |
-| 1. Core / Utility | `suite-core`            | `CoreTester`                                                                                    | Parallel                      |
+| 1. Core / Utility | `suite-core`            | `CoreTester`                                                                                    | Parallel, then registration   |
 | 1. Core / Utility | `suite-config`          | `ConfigTester`                                                                                  | Parallel                      |
 | 1. Core / Utility | `suite-utilities`       | `UtilitiesCoreTester`, `UtilitiesDateTester`, `UtilitiesGeoTester`, `UtilitiesProjectionTester` | Parallel                      |
 | 2. Layers         | `suite-layer`           | `LayerTester`                                                                                   | Mixed parallel + sequential   |
@@ -101,7 +101,7 @@ This catalog lists every test by group, suite, and tester. Each entry gives the 
 [↑ Back to top](#table-of-contents)
 
 **Suite:** `suite-core` · **File:** `tests/suites/suite-core.ts` · **Tester:** `CoreTester` (`tests/testers/core-tester.ts`)
-**Execution:** Fully parallel (`Promise.all`) · **Guard:** None
+**Execution:** Parallel (`Promise.all`), followed by sequential map-owned registration failure checks · **Guard:** None
 
 | Method                                  | Type      | Description                                                                           |
 | --------------------------------------- | --------- | ------------------------------------------------------------------------------------- |
@@ -123,6 +123,7 @@ This catalog lists every test by group, suite, and tester. Each entry gives the 
 | `testProxyGetWMTSServiceMetadata`       | test      | Test GeoUtilities.getWMTSServiceMetadata with Taiwan WMTS service (proxy fallback)... |
 | `testProxyGetWMTSServiceMetadataBadUrl` | testError | Test GeoUtilities.getWMTSServiceMetadata with bad URL...                              |
 | `testFetchJsonWithProxyFallbackBadUrl`  | testError | Test GeoUtilities.fetchJsonWithProxyFallback with bad URL...                          |
+| `testLayerRegistrationErrorRejection` | test | Test map-owned registration failures reject before and during waits; runs after parallel tests and removes its fixtures |
 
 ---
 
@@ -349,6 +350,7 @@ This catalog lists every test by group, suite, and tester. Each entry gives the 
 | 13  | `testReadFeaturesFromGeoJSONEmbeddedCRSPrecedence` | test | Test embedded GeoJSON CRS overrides a conflicting source projection...                         |
 | 14  | `testReadFeaturesFromEsriJSONProjectionObject`     | test | Test EsriJSON reader accepts an OpenLayers source projection...                                |
 | 15  | `testGeodesicMeasuresAcrossProjections`            | test | Test GeoUtilities.getLength(), getArea() and calculateDistance() are projection independent... |
+| 16  | `testGeometryMeasurementLabelSanitization`         | test | Test geometry measurement labels sanitize HTML and preserve canvas text...                    |
 
 #### 1.3.4 UtilitiesProjectionTester
 
@@ -974,6 +976,7 @@ its expected error. Finalizers restore the host width, map target, and usable vi
 | `testSwiperConfigPersistence`       | test | Test Swiper interactive configuration persistence...                                     |
 | `testSwiperHoverSuppression`        | test | Test Swiper hover-query suppression over the bar and handle...                           |
 | `testSwiperSettingsGating`          | test | Test Swiper settings-panel gating...                                                     |
+| `testSwiperActivationSides`        | test | Test Swiper activation defaults and repeated side changes update interactive settings... |
 
 ---
 
@@ -986,6 +989,8 @@ its expected error. Finalizers restore the host width, map target, and usable vi
 
 | Method                                     | Type | Description                                                                                      |
 | ------------------------------------------ | ---- | ------------------------------------------------------------------------------------------------ |
+| `testGroupedLayerSelection`                | test | Test Time Slider selects the main slider for additional layer paths...                            |
+| `testFooterTabLifecycle`                   | test | Test footer visibility through temporal/non-temporal removal, deletion undo, and temporal re-addition |
 | `testResetValues`                          | test | Test Time Slider reset restores registered default values...                                     |
 | `testConstrainValues`                      | test | Test Time Slider prevents dual-handle overlap for discrete and continuous ranges...              |
 | `testWMSLayerLandcoverGroupDimensionFlags` | test | Test WMS Landcover group dimension flags are set in the store on the group and its sub-layers... |
