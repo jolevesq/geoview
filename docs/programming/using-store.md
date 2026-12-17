@@ -7,7 +7,7 @@ We use [Zustand](https://github.com/pmndrs/zustand) store for our state manageme
 ## Dev tools
 
 For access to store values from within the browser you should use React Developer Tools to inspect React components.
-The `store` is active when (1) running in dev environment or (2) the local storage `GEOVIEW_DEVTOOLS` key is set.
+The Zustand DevTools are mounted on the store when (1) running on `localhost` or (2) the local storage `GEOVIEW_DEVTOOLS` key is set to a non-zero number (see `core/stores/store-lifecycle.ts`).
 
 ## Characteristics to know when using the React and Zustand store
 
@@ -18,7 +18,7 @@ useState hook for variable linked to UI and only referenced in your component.
 useEffect hook
 
 - Put all const that use new keyword or do something in your component in useEffect with empty bracket dependencies useEffect(..., []). This will allow to run the code only once when component is mounted.
-- Put store subscribe in useEffect with empty bracket and unsubcribe on return when component is unmount.
+- Put store subscribe in useEffect with empty bracket and unsubscribe on return when component is unmount.
 
 ## Three Function Types per Store Slice
 
@@ -29,7 +29,7 @@ Keep matched getter/hook pairs together, getter first, in `STATE GETTERS & HOOKS
 The `STATE GETTERS & HOOKS - OTHERS (no match between getter-hook)` region contains hook-only orphans;
 move the hook out of OTHERS when adding its getter.
 
-Each store state file in `src/core/stores/states/` exports three types of functions:
+Each store state file in `src/core/stores/states/` exports three types of functions. The core slices are `app`, `data-table`, `feature-info`, `layer`, `map` and `ui`. The `drawer`, `filter-panel`, `geochart`, `swiper` and `time-slider` slices are plugin states, and each exports an `isStore*Initialized(mapId)` check (for example `isStoreTimeSliderInitialized`).
 
 ### Selector Hooks (`useStore*`) — React components only
 
@@ -49,13 +49,16 @@ export const useStoreMapClickMarker = (): TypeClickMarker | undefined =>
 Point-in-time snapshots. Takes `mapId` as first parameter.
 
 ```ts
-export const getStoreMapZoom = (mapId: string): number =>
-  getStoreMapState(mapId).zoom;
+export const getStoreMapRotation = (mapId: string): number => {
+  return getStoreMapState(mapId).rotation;
+};
 
-export const getStoreMapOrderedLayerInfo = (
+export const getStoreMapClickMarker = (
   mapId: string,
-): TypeOrderedLayerInfo[] => getStoreMapState(mapId).orderedLayerInfo;
+): TypeClickMarker | undefined => getStoreMapState(mapId).clickMarker;
 ```
+
+`getStoreMapState(mapId)` is a private helper of the slice; it is not exported.
 
 ### Setter Functions (`setStore*`) — controllers only
 
@@ -68,15 +71,17 @@ export const setStoreMapZoom = (mapId: string, zoom: number): void => {
 
 export const setStoreMapClickMarker = (
   mapId: string,
-  marker: TypeClickMarker,
+  projectedCoords: number[] | undefined,
 ): void => {
-  getStoreMapState(mapId).actions.showClickMarker(marker);
+  getStoreMapState(mapId).actions.setClickMarker(projectedCoords);
 };
 ```
 
+Slices also export `addStore*` / `removeStore*` adaptors for collections (for example `addStoreTimeSliderLayer`, `removeStoreDetailsCheckedFeature`). They follow the same rules as setters and sit with them in the `STATE ADAPTORS` region. `isStore*` functions (for example `isStoreMapConfigInitialized`) are read checks and follow the getter rules.
+
 ## DOM Elements and Store State
 
-Do not store live DOM elements in Zustand. The map root is resolved by `mapId` through `DomHelper.getGVRootElement(mapId)` when UI code needs it; the shell element is created by `Shell` and exposed to its descendants through `useShellContainer()`. Store lifecycle code may read the host to initialize reactive values such as map height, but should not retain the element in a state slice. Prefer an existing ref or context, and use `DomHelper` for required map-scoped lookups at the UI/browser-integration boundary. See [Best Practices §18 — Map-scoped DOM access](best-practices.md#dom-access) for the root-versus-descendant guidance.
+Do not store live DOM elements in Zustand. The map root is resolved by `mapId` through `DomHelper.getGVRootElement(mapId)` when UI code needs it; the shell element is created by `Shell` and exposed to its descendants through `useShellContainer()`. Store lifecycle code may read the host to initialize reactive values such as map height, but should not retain the element in a state slice. Prefer an existing ref or context, and use `DomHelper` for required map-scoped lookups at the UI/browser-integration boundary. See [Best Practices §18 — Map-scoped DOM access](programming/best-practices.md#dom-access) for the root-versus-descendant guidance.
 
 ## Store Access Patterns
 
@@ -117,23 +122,24 @@ Controllers import `getStore*` and `setStore*` functions directly. They contain 
 
 ```ts
 import {
-  getStoreMapZoom,
-  setStoreMapZoom,
-  setStoreMapProjection,
-} from "@/core/stores/states/map-state";
+  getStoreMapRotation,
+  setStoreMapRotation,
+} from '@/core/stores/states/map-state';
 
 export class MapController extends AbstractMapViewerController {
-  zoomToLevel(zoom: number): void {
+  rotateTo(rotation: number): void {
     const mapId = this.getMapId();
-    const currentZoom = getStoreMapZoom(mapId);
+    const currentRotation = getStoreMapRotation(mapId);
 
     // Business logic / validation
-    if (zoom !== currentZoom) {
-      setStoreMapZoom(mapId, zoom);
+    if (rotation !== currentRotation) {
+      setStoreMapRotation(mapId, rotation);
     }
   }
 }
 ```
+
+This example is simplified: the real `MapController` changes the OpenLayers view, and its map event handlers save the result in the store.
 
 ### Cross-controller communication — via registry
 
@@ -170,9 +176,9 @@ this.mapViewer.controllers.timeSliderController?.checkInitTimeSliderLayerAndAppl
 
 **Key rule:** Components never call `setStore*` directly — mutations always go through controller methods.
 
-**Key rule:** Components never receive a `MapViewer` prop. Core and plugin components take a `mapId` (or a `ControllerRegistry` when rendered outside the `MapViewer` React context) and call controller methods. If the controller lacks a method you need, add it — don't reach into `mapViewer.map`. See [Controller Architecture — Best Practices](controller-architecture.md#best-practices).
+**Key rule:** Components never receive a `MapViewer` prop. Core and plugin components take a `mapId` (or a `ControllerRegistry` when rendered outside the `MapViewer` React context) and call controller methods. If the controller lacks a method you need, add it — don't reach into `mapViewer.map`. See [Controller Architecture — Best Practices](programming/controller-architecture.md#best-practices).
 
-**Key rule:** Store state files never log business flow. `setStore*` / `addStore*` / `removeStore*` adaptors are thin setters — put `logger.logInfo` (and `logWarning` / `logError`) in the calling controller, which owns the intent behind the change. See [Logging — Where to log](logging.md#where-to-log--controllers-not-store-state-files).
+**Key rule:** Store state files never log business flow. `setStore*` / `addStore*` / `removeStore*` adaptors are thin setters — put `logger.logInfo` (and `logWarning` / `logError`) in the calling controller, which owns the intent behind the change. See [Logging — Where to log](programming/logging.md#where-to-log-controllers-not-store-state-files).
 
 ## Store Module Layout and Import Direction
 
@@ -193,7 +199,7 @@ The store files are split so that imports only flow one way and the store never 
 
 ## See Also
 
-- **[Best Practices](best-practices.md)** - Coding standards
-- **[Logging](logging.md)** - Logger levels and where logging belongs
-- **[Best Practices §18 — Map-scoped DOM access](best-practices.md#dom-access)** - When to use the React root-element context vs. `DomHelper` for map-scoped DOM access, and the ban on direct `document.*`
-- **[Event Helper](event-helper.md)** - Delegate event system
+- **[Best Practices](programming/best-practices.md)** - Coding standards
+- **[Logging](programming/logging.md)** - Logger levels and where logging belongs
+- **[Best Practices §18 — Map-scoped DOM access](programming/best-practices.md#dom-access)** - When to use React refs/context vs. `DomHelper` for map-scoped DOM access, and the ban on direct `document.*`
+- **[Event Helper](programming/event-helper.md)** - Delegate event system

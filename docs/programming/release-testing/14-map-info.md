@@ -1,6 +1,6 @@
 # 14 — Map Info Bar
 
-> **Progress tracking**: Use the [Release Testing Issue Template](../../.github/ISSUE_TEMPLATE/release-testing.md) to track pass/fail status per release.
+> **Progress tracking**: Use the [Release Testing Issue Template](https://github.com/Canadian-Geospatial-Platform/geoview/blob/develop/.github/ISSUE_TEMPLATE/release-testing.md) to track pass/fail status per release.
 >
 > **Test page**: [rt-14-map-info.html](https://canadian-geospatial-platform.github.io/geoview/public/rt-14-map-info.html) — Map 1 (dynamic with full map info bar), Map 2 (static with simplified bar).
 
@@ -8,7 +8,7 @@ Map info bar components: scale, mouse position coordinates, attribution, rotatio
 
 ## Scale
 
-Config: `configs/navigator/layers/all-layers.json` (dynamic interaction, default map info bar)
+Map: rt-14 Map 1, or `configs/navigator/layers/all-layers.json` (dynamic interaction, default map info bar)
 
 | Test                | Description               | Steps                                                                            | Expected Result                                                                | Auto |
 | ------------------- | ------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---- |
@@ -17,7 +17,7 @@ Config: `configs/navigator/layers/all-layers.json` (dynamic interaction, default
 
 ## Mouse Position
 
-Config: `configs/navigator/layers/all-layers.json`
+Map: rt-14 Map 1, or `configs/navigator/layers/all-layers.json`
 
 | Test                    | Description              | Steps                                                        | Expected Result                                                                                                                             | Auto |
 | ----------------------- | ------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
@@ -26,7 +26,7 @@ Config: `configs/navigator/layers/all-layers.json`
 
 ## Expand Map Info
 
-Config: `configs/navigator/layers/all-layers.json`
+Map: rt-14 Map 1, or `configs/navigator/layers/all-layers.json`
 
 | Test                   | Description             | Steps                                                                | Expected Result                                                                                              | Auto |
 | ---------------------- | ----------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---- |
@@ -35,7 +35,7 @@ Config: `configs/navigator/layers/all-layers.json`
 
 ## Attribution
 
-Config: `configs/navigator/layers/all-layers.json`
+Map: rt-14 Map 1 for the display row; `configs/navigator/layers/all-layers.json` for the basemap switch (rt-14 Map 1 has no basemap selector)
 
 | Test                | Description               | Steps                                                                                                | Expected Result                                                                      | Auto |
 | ------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ---- |
@@ -44,8 +44,16 @@ Config: `configs/navigator/layers/all-layers.json`
 
 ## Rotation Indicator
 
-Config: `configs/navigator/demos/27-view-settings-rotation-home.json` (rotation: 45°, enableRotation: true)
+Config: `configs/navigator/demos/28-view-settings-rotation-home.json` (rotation: 45°, enableRotation: true)
 
 | Test             | Description            | Steps                                                                | Expected Result                                                      | Auto |
 | ---------------- | ---------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------- | ---- |
 | Rotation tooltip | Shows rotation degrees | 1. Hover over the north arrow rotation indicator in the map info bar | Tooltip shows "Rotation: 45°" (or includes projection angle for LCC) | M    |
+
+## Static Map Info Bar
+
+Map: rt-14 Map 2 (inline config, `interaction: 'static'`)
+
+| Test           | Description          | Steps                                 | Expected Result                                                                               | Auto |
+| -------------- | -------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------- | ---- |
+| Simplified bar | Static controls only | 1. On Map 2, inspect the map info bar | Only attribution and scale are shown; no expand button, mouse position, or rotation indicator | M    |

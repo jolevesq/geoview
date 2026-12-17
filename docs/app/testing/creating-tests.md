@@ -56,12 +56,12 @@ Declare any result `type` or `interface` a tester needs in a `// #region TYPES A
 this.test(message, callback, callbackAssert, callbackFinalize?)
 ```
 
-| Parameter          | Signature                | Purpose                                     |
-| ------------------ | ------------------------ | ------------------------------------------- |
-| `message`          | `string`                 | Description shown in test output            |
-| `callback`         | `(test) => Promise<T>`   | Execute test logic, return result           |
-| `callbackAssert`   | `(test, result) => void` | Run assertions on the result (throw = fail) |
-| `callbackFinalize` | `(test) => void`         | Cleanup (always runs, optional)             |
+| Parameter          | Signature                                 | Purpose                                                 |
+| ------------------ | ----------------------------------------- | ------------------------------------------------------- |
+| `message`          | `string`                                  | Description shown in test output                        |
+| `callback`         | `(test) => T \| Promise<T>`               | Execute test logic, return result                       |
+| `callbackAssert`   | `(test, result) => void \| Promise<void>` | Run assertions on the result (throw = fail); awaited    |
+| `callbackFinalize` | `(test, result) => void \| Promise<void>` | Cleanup (always runs, optional); a throw fails the test |
 
 ### The Three Callbacks Are Three Distinct Sections (enforced)
 
@@ -82,26 +82,26 @@ Every test is split into three sections, and **each section has exactly one job*
 ```typescript
 // ❌ Bad: the function under test runs in the ASSERTION callback
 async (test) => {
-  await this.helperStepAddLayerOnMap(test, gvConfig);
-  return this.helperStepCheckLayerAtLayerPath(test, layerPath);
+  await this.addLayerOnMap(test, gvConfig, layerPath);
+  return this.waitLayerAtLayerPath(test, layerPath);
 },
 (test) => {
   // The "act" is happening in the wrong section
   const resolved = this.getMapViewer().layer.getGeoviewLayerByRootId(gvLayerId);
-  Test.assertIsDefined("resolved", resolved);
+  Test.assertIsDefined('resolved', resolved);
 },
 
 // ✅ Good: the function under test runs in EXECUTION and flows through `result`
 async (test) => {
-  await this.helperStepAddLayerOnMap(test, gvConfig);
-  await this.helperStepCheckLayerAtLayerPath(test, layerPath);
+  await this.addLayerOnMap(test, gvConfig, layerPath);
+  await this.waitLayerAtLayerPath(test, layerPath);
 
-  test.addStep("Resolving the first layer under the root id...");
+  test.addStep('Resolving the first layer under the root id...');
   return this.getMapViewer().layer.getGeoviewLayerByRootId(gvLayerId); // the "act"
 },
 (test, result) => {
   // Assertion only — verify the passed result
-  Test.assertIsDefined("resolved", result);
+  Test.assertIsDefined('resolved', result);
   Test.assertIsEqual(result.getLayerPath(), layerPath);
 },
 ```
@@ -114,25 +114,38 @@ Use when the test should **throw** a specific error to pass:
 
 ```typescript
 testBadUrlFails(): Promise<Test<LayerServiceMetadataUnableToFetchError>> {
+  let rootLayerPath: string | undefined;
+
   return this.testError(
     'Test with bad url should fail...',
     LayerServiceMetadataUnableToFetchError,
     async (test) => {
-      test.addStep('Creating config with bad URL...');
-      const config = MyLayer.createGeoviewLayerConfig(id, name, GVAbstractTester.BAD_URL, false, [...]);
-      await this.helperStepAddLayerOnMap(test, config);
+      // Capture the root path before addition so the failed fixture can be removed in cleanup
+      await this.addLayerEsriDynamicWithBadUrl(test, {
+        onLayerPath: (rootPath): void => {
+          rootLayerPath = rootPath;
+        },
+      });
     },
     undefined,  // optional: additional assertion on the error
     (test) => {
-      this.removeLayerConfigAndAssert(test, layerPath);
+      if (rootLayerPath) this.removeLayerConfigAndAssert(test, rootLayerPath);
     }
   );
 }
 ```
 
+For a configuration without a fixture helper, build it with `TestConstants.BAD_URL` and call the lower-level `addLayerOnMap(test, gvConfig, layerPath)` inside the `testError()` callback.
+
 ### Accessor Methods
 
 Inside testers, access the map and controllers via inherited methods:
+
+Each Test Suite is associated with exactly one MapViewer. Its testers must inspect and mutate only
+that assigned viewer, including DOM and store lookups. Do not use the shared API (`getApi()`) to
+jump to another viewer or pass a different map ID into a test. Coverage for another viewer belongs
+in that viewer's own suite. Configuration replacement can recreate the assigned viewer in the same
+suite container; it does not authorize access to another suite's map.
 
 ```typescript
 this.getMapViewer(); // MapViewer instance
@@ -155,6 +168,15 @@ this.addLayerOnMapFromUUID(test, uuid, layerPath); // Add from GeoCore UUID
 this.waitLayerAtLayerPath(test, layerPath); // Wait for loading and legend resolution
 this.removeLayerConfigAndAssert(test, layerPath); // Cleanup
 ```
+
+For cross-panel shortcuts, `preserveShortcutPanelState()` returns asynchronous cleanup for panel visibility and keyboard mode.
+`openShortcutPanel(test, tabId)` opens the configured source panel, and
+`clickPanelShortcut(test, panel, shortcut)` waits for and clicks the enabled shortcut identified by its stable action.
+These helpers do not select the destination layer: wait for that selection and assert it separately, so a no-op shortcut cannot pass.
+Keep reusable DOM lookups in `DomHelper`: shortcut tests use `waitForPanelShortcutButton` or `getEnabledPanelShortcutButton`,
+`getLayersDataTableShortcutButton` (including disabled controls), and `getLayerBoxInLegendPanel` rather than duplicating selectors.
+Use `waitForLayerBoxInLayersPanel(mapId, layerPath, containerType, timeout)` or its Legend equivalent,
+`waitForLayerBoxInLegendPanel`, when an entry may not be mounted yet; synchronous getters remain suitable for assertions.
 
 For successful layer setup, use a fixture-specific `addLayer...` helper on `GVAbstractTester`,
 such as `addLayerEsriDynamicHistoFloodEvents(test)` or `addLayerEsriFeatureForestIndustry(test)`.
@@ -191,12 +213,7 @@ return the fixture alongside those observations (for example, `{ gvLayer, data: 
 Keep VPN/projection skip guards in the test before calling the helper. Tests expecting addition or
 loading errors continue using the lower-level helpers inside `testError()`.
 
-**Static helpers** on `LayerTester` (require explicit `mapId`):
-
-```typescript
-LayerTester.helperStepAssertLayerExists(test, this.getMapId(), layerPath, iconImage?, iconsList?)
-LayerTester.helperStepAssertStyleApplied(test, this.getMapId(), layerPath, iconImage?, iconsList?)
-```
+**LayerTester assertion helpers:** `LayerTester` checks panel entries, legend-store entries and applied styles with private static helpers such as `#assertCheckLayerExistsInStore` and `#assertStyleApplied`. Other testers cannot call them; assert against the store directly, for example with `getStoreLayerLegendLayerByPath(this.getMapId(), layerPath)`.
 
 ### Shared Constants
 
@@ -265,15 +282,21 @@ automated release checklist tracks pass status without test totals. Update catal
 methods are added, removed, or renamed; update checklist rows only when the suite list or execution
 variants change. There are no documentation totals to reconcile.
 
-For work performed by a suite outside an individual test, call `this.addStep(message, level, color)`.
+For work performed by a suite outside an individual test, call `this.addStep(message)`.
 Suite steps appear as separate rows among the test rows in the order they are reported, in both the map
 and Run All tables. They are cleared when the suite is reset and do not count as tests. For example:
 
 ```typescript
-this.addStep('Waiting for exclusive page access', 'major');
-const exclusive = await this.waitForPageExclusivity();
-this.addStep(exclusive ? 'Exclusive access acquired' : 'Timed out; continuing without exclusivity');
+await this.lockPageExclusivityForSuiteExecution();
+this.addStep('Exclusive page access acquired');
 ```
+
+For page-level changes such as scroll or body-portal dialogs, await this lock after settling the suite's
+parallel tests. Normal suite launches share page access. An exclusive request waits for existing shared
+executions and blocks later launches; multiple exclusive requests queue in arrival order without upgrade
+deadlocks. Ownership lasts through `onFinalizeLaunchTestSuite()` and is automatically unlocked on success
+or failure. Repeated lock calls within the same execution reuse its acquisition; there is no timeout that
+silently continues without ownership. Direct tester calls outside `launchTestSuite()` do not participate.
 
 Listeners can subscribe to `onSuiteUpdated` on the suite or the test-suite plugin; the plugin event
 includes the originating `suite`. The event also fires for suite launch status changes.
@@ -288,6 +311,8 @@ protected override async onCanExecuteTestSuite(): Promise<boolean> {
   return config.footerBar?.tabs?.core?.includes('my-feature') ?? false;
 }
 ```
+
+When the method resolves to `false`, `launchTestSuite()` throws `TestSuiteCannotExecuteError` with a generic message. The registered suites throw `TestSuiteCannotExecuteError` themselves, with a message that names the missing requirement. Use `this.getMapViewer().hasAppbarTab(tabId)` or `hasFooterbarTab(tabId)` for app-bar and footer-bar tabs.
 
 ### Mixed Parallel + Sequential
 
@@ -321,12 +346,12 @@ import { GVTestSuiteMyFeature } from './tests/suites/suite-my-feature';
 
 ## Step 4: Add to HTML Test Page
 
-In `packages/geoview-core/public/templates/tests.html`, create a map div:
+In `packages/geoview-core/public/templates/tests/tests.html`, create a map div:
 
 ```html
 <div
   id="mapMyFeature"
-  class="geoviewMap"
+  class="geoview-map"
   data-lang="en"
   data-config="{
     'map': { 'viewSettings': { 'projection': 3978 } },
@@ -357,8 +382,8 @@ in both individual-map and Run All tables.
 2.  **Comment the test logic** — `test.addStep()` is not a code comment; add `//` comments that explain each block (see [Comment the Test Logic](#comment-the-test-logic))
 3.  **Use static assertions** from `Test` class — never use `if/else` for checks
 4.  **Always clean up** — remove layers, reset state in `callbackFinalize`
-5.  **Use `generateId()`** for layer IDs — prevents conflicts between parallel tests
-6.  **Add constants to `GVAbstractTester`** — URLs, expected icon lists go there
+5.  **Let fixture helpers generate layer IDs** — the `addLayer...` helpers that build a configuration call `generateId()` so parallel tests do not conflict (GeoCore fixtures use the ID that GeoCore returns); call `generateId()` (from `geoview-core/core/utils/utilities`) yourself only when you build a configuration without a helper
+6.  **Add constants to `TestConstants`** — URLs, UUIDs and expected icon lists go in `src/tests/testers/constants.ts` (see [Shared Constants](#shared-constants))
 7.  **Import layer classes directly** — e.g., `EsriDynamic`, `WMS`, `GeoJSON` for `createGeoviewLayerConfig()`
 
 ## Best Practices
@@ -481,7 +506,7 @@ expected value is correct. Add `//` comments for that:
 A comment is still needed when an `addStep()` sits directly above a block. The step tells the tester what is
 running; the comment tells the reader why the code proves the behavior. Skip comments that only restate the
 code, and put a blank line before each `//` comment
-([Line comments](../../programming/best-practices.md#line-comments)).
+([Line comments](programming/best-practices.md#line-comments)).
 
 ✅ **Good**:
 
@@ -545,7 +570,7 @@ if (!layer) {
 
 ## Next Steps
 
-- Review [Test Architecture](test-architecture.md#class-hierarchy) for deeper understanding
-- See [API Reference](api-reference.md) for complete API documentation
+- Review [Test Architecture](app/testing/test-architecture.md#class-hierarchy) for deeper understanding
+- See [API Reference](app/testing/api-reference.md) for complete API documentation
 - Study existing testers in `src/tests/testers/` for more examples
-- Read about [Available Test Suites](available-suites.md) for real-world examples
+- Read about [Available Suites](app/testing/README.md#available-suites) for real-world examples

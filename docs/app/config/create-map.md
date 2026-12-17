@@ -61,7 +61,7 @@ The sections below describe the map container attributes and the programmatic ap
 GeoView text sizes are independent of the host page's root font size and follow the user's browser
 default. Set the host's root font size **before the first map initializes**: GeoView calibrates once
 per document and does not change the host's root styles. This guarantee applies to calibrated GeoView
-themes, not standalone components using a plain external MUI theme. See [typography](../ui/theming.md#typography).
+themes, not standalone components using a plain external MUI theme. See [typography](app/ui/theming.md#typography).
 
 ### Creating Maps in GeoView
 
@@ -116,14 +116,14 @@ GeoView maps can be configured using several HTML attributes:
 
 ##### `data-config`
 
-The `data-config` attribute allows you to specify the map configuration directly as a JSON string.
+The `data-config` attribute allows you to specify the map configuration directly as a JSON string. The value must follow the [map configuration schema](app/config/configuration-reference.md): settings live under `map`, and `basemapOptions` and `viewSettings` are required.
 
 ```html
 <div
   id="myMap"
   class="geoview-map"
   data-lang="en"
-  data-config='{"layers":[{"id":"osm","name":"OpenStreetMap","url":"https://tile.openstreetmap.org/{z}/{x}/{y}.png","type":"osm"}],"initialView":{"zoom":4,"center":[-100,60]}}'
+  data-config='{"map":{"interaction":"dynamic","viewSettings":{"projection":3857,"initialView":{"zoomAndCenter":[4,[-100,60]]}},"basemapOptions":{"basemapId":"osm","shaded":false,"labeled":false}}}'
   style="width: 100%; height: 400px;"
 ></div>
 ```
@@ -180,7 +180,7 @@ The specified GeoCore layers are appended to any layers already defined in `data
 
 When set, the map will load configuration from URL parameters if they are present. This is especially useful for sharing specific map views or configurations via links.
 
-> **Demo:** [demo-share.html](https://github.com/Canadian-Geospatial-Platform/geoview/blob/develop/packages/geoview-core/public/templates/demos/demo-share.html)
+> **Demo:** [demo-share.html](https://github.com/Canadian-Geospatial-Platform/geoview/blob/develop/packages/geoview-core/public/templates/demos-specific/demo-share.html)
 
 When `data-shared` is used together with `data-config` or `data-config-url`, the base configuration from those attributes is preserved, and URL parameters selectively override specific properties:
 
@@ -203,7 +203,7 @@ With this setup, you can share a link with URL parameters to load a specific map
 
 Example URL with parameters:
 
-```
+```text
 https://example.com/geoview/default-config.html?p=3857&z=4&c=-100,40&b=id:transport,s:off,l:on&i=dynamic&keys=12acd145-626a-49eb-b850-0a59c9bc7506,ccc75c12-5acc-4a6a-959f-ef6f621147b9
 ```
 
@@ -244,8 +244,8 @@ You can also create maps programmatically using the `createMapFromConfig` method
 
 ```typescript
 // Create a div element
-const mapDiv = document.createElement("div");
-mapDiv.id = "dynamicMap";
+const mapDiv = document.createElement('div');
+mapDiv.id = 'dynamicMap';
 document.body.appendChild(mapDiv);
 
 // Configuration can be a JSON string or a URL to a config file
@@ -255,15 +255,15 @@ const mapConfig = JSON.stringify({
 
 // Create the map (awaits map ready by default)
 const mapViewer = await cgpv.api.createMapFromConfig(
-  "dynamicMap",
+  'dynamicMap',
   mapConfig,
   500,
 );
-console.log("Map created successfully:", mapViewer.mapId);
+console.log('Map created successfully:', mapViewer.mapId);
 
 // Or without waiting for map ready
 const mapViewer2 = await cgpv.api.createMapFromConfig(
-  "dynamicMap2",
+  'dynamicMap2',
   mapConfig,
   500,
   false,
@@ -284,7 +284,7 @@ cgpv.onMapInit((mapViewer) => {
   // This callback is executed when map is init. The layers have NOT been registered yet at this time.
   // If you want to track ALL status changes for ANY particular layer, use:
   // `mapViewer.layer.onLayerStatusChanged()`
-  console.log("Map initialized:", mapViewer.mapId);
+  console.log('Map initialized:', mapViewer.mapId);
 
   // Listen to ANY/ALL layer status at ANY time (generic event catcher)
   mapViewer.layer.onLayerStatusChanged((sender, payload) => {
@@ -294,20 +294,26 @@ cgpv.onMapInit((mapViewer) => {
   });
 });
 
-// Register a handler when the map is ready (map and UI are fully loaded)
+// Register a handler when the map is ready for interaction
 cgpv.onMapReady((mapViewer) => {
   // This callback is executed when map is ready / ALL layers have at least been registered.
-  // NOTE: some layers can be further along in their individual status at the time this event is triggered(!)
-  console.log("Map ready for interaction:", mapViewer.mapId);
+  // NOTE: layers may still be processing or loading at the time this event is triggered(!)
+  console.log('Map ready for interaction:', mapViewer.mapId);
+
+  // When your code needs every layer loaded, listen to the MapViewer event
+  mapViewer.onMapLayersLoaded(() => {
+    console.log('All layers loaded:', mapViewer.mapId);
+  });
 });
 ```
 
 These events are important for proper initialization sequencing:
 
 - `onMapInit` — Fires when the map object is first initialized, but before layers are processed
-- `onMapReady` — Fires when the map and UI are fully loaded and ready for interaction (**note**: layers might not be ready)
+- `onMapReady` — Fires when the map is ready for interaction; its layers are registered but may still be processing or loading
+- `mapViewer.onMapLayersLoaded` — Fires when every layer has reached the `loaded` status
 
-Using these events helps you properly sequence your application's initialization logic.
+`cgpv.onMapInit` and `cgpv.onMapReady` each keep one callback (a second call replaces the first), apply to the maps rendered by `cgpv.init()`, and must be set before `cgpv.init()` runs. Maps created with `cgpv.api.createMapFromConfig()` do not use them. See [cgpv](app/api/cgpv.md#typical-usage) for the rules and [Map Events](app/events/map-events.md#lifecycle-events) for the full lifecycle.
 
 ### Accessing a Created Map
 
@@ -320,16 +326,19 @@ The `cgpv.api.maps` property is private. Use the following methods to access and
 const mapIds = cgpv.api.getMapViewerIds(); // string[]
 
 // Check if a map exists
-const exists = cgpv.api.hasMapViewer("Map1"); // boolean
+const exists = cgpv.api.hasMapViewer('Map1'); // boolean
 
 // Get a map viewer by ID (throws MapViewerNotFoundError if not found)
-const mapViewer = cgpv.api.getMapViewer("Map1");
-mapViewer.layer.addGeoviewLayerByGeoCoreUUID(layer);
+const mapViewer = cgpv.api.getMapViewer('Map1');
+
+// Add a GeoCore layer by UUID. The optional second argument is a JSON string of
+// layer entry overrides (for example, '[{"layerName":"My layer"}]').
+await mapViewer.layer.addGeoviewLayerByGeoCoreUUID('12acd145-626a-49eb-b850-0a59c9bc7506');
 
 // Get a map viewer asynchronously (waits until available)
-const mapViewer = await cgpv.api.getMapViewerAsync("Map1");
+const sameMapViewer = await cgpv.api.getMapViewerAsync('Map1');
 
 // Delete a map instance
 // deleteContainer: true removes the div from the DOM, false keeps it for reuse
-await cgpv.api.deleteMapViewer("Map1", false);
+await cgpv.api.deleteMapViewer('Map1', false);
 ```

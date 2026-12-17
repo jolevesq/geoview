@@ -12,13 +12,13 @@ Pendant le chargement initial des couches cartographiques, une barre de progress
 
 Dans le panneau **Légende** ou **Couches**, chaque couche affiche une icône de chargement (spinner) à gauche (à la place de l’icône de couche habituelle) tant qu’elle est en cours de traitement. Une fois la couche rendue correctement pour la première fois, le spinner est remplacé par l’icône correspondante.
 
-- Chaque couche enregistrée dans l'onglet **couches** deviendra grise lorsque Geoview tentera de récupérer les métadonnées. Le statut de la couche passera à « en cours de traitement » lorsque les métadonnées auront été lues, et la case deviendra verte. Lorsque la couche sera prête, la case deviendra blanche. Une option de suppression sera ajoutée si la couche se charge lentement.
+- Pendant que GeoView récupère les métadonnées d’une couche enregistrée, sa ligne utilise la couleur de chargement du thème sélectionné. Cette couleur reste affichée pendant le traitement ou le chargement, puis disparaît lorsque la couche est prête. Une option de suppression apparaît si le chargement dure trop longtemps.
 
 ## Rechargement des couches
 
 Chaque fois que la carte est **déplacée** ou **zoomée**, certaines couches peuvent repasser en état de chargement. Lorsque cela se produit :
 
-- Dans l'onglet **Couches**, l'encadré de chaque couche en cours de chargement dans la liste des couches (section de gauche) devient vert avec une barre de progression au bas.
+- Dans l’onglet **Couches**, la ligne de chaque couche en cours de chargement dans la liste des couches (section de gauche) a un arrière-plan bleu et affiche une barre de progression au bas de la ligne.
 - Dans l'onglet **Légende**, une barre de progression apparaît sous le nom du groupe de couches et les contrôles.
 - Une barre de progression supplémentaire s'affiche également au bas de la carte, juste au-dessus de la barre d'information, tant qu'au moins une couche est encore en cours de chargement.
 
@@ -268,7 +268,7 @@ Les dessins peuvent être sauvegardés et partagés :
 - **Exporter** (**Maj.+S**) : Télécharge tous les dessins sous forme de fichier GeoJSON avec propriétés de style intégrées
 - **Importer** (**Maj.+O**) : Charge des géométries à partir d'un fichier GeoJSON
 
-_N.B. : Le module Drawer doit être inclus dans la configuration de la carte pour utiliser ces fonctionnalités. Consultez la [documentation des modules de base](../../docs/app/packages/geoview-core-packages.md) pour les détails de configuration._
+_N.B. : Le module Drawer doit être inclus dans la configuration de la carte pour utiliser ces fonctionnalités. Consultez la [documentation du module Drawer](https://github.com/Canadian-Geospatial-Platform/geoview/blob/develop/packages/geoview-drawer/README.md#configuration) (en anglais) pour les détails de configuration._
 =1!mapInformationBar=
 
 # Barre d’information sur la carte
@@ -323,6 +323,7 @@ Permet de rechercher des endroits au Canada. Si vous cliquez sur l'icône de gé
 
 - Pour chaque résultat, vous voyez le nom (mot clé en gras), la province et la catégorie (lac, ville, village, etc.) de l’emplacement.
 - Si vous cliquez sur un résultat, ses coordonnées s’afficheront, et un zoom sera fait sur la carte à cet endroit.
+- Pour les utilisateurs utilisant le clavier: Utilisez Tab et Maj+Tab pour parcourir les commandes de recherche et les résultats, puis appuyez sur Entrée pour zoomer sur l’emplacement ciblé.
 
 **Recherche par RTA :** La **région de tri d’acheminement (RTA)** est un moyen de désigner une zone géographique avec les trois premiers caractères du code postal canadien. Tous les codes postaux ayant les trois mêmes premiers caractères constituent une **RTA**.
 
@@ -415,7 +416,7 @@ Lorsqu'une couche comporte plusieurs symboles, vous pouvez activer ou désactive
 | <img src="{{assetsURL}}/img/guide/layers/scaleVisible.svg" alt="Une icône représentant la fonction « Zoom sur l'échelle visible »" />    | Zoom sur l'échelle visible         | Zoom sur l'échelle visible de la couche, un déplacement de la carte peut être nécessaire pour localiser les éléments. _N.B. : Seulement disponible quand la couche est hors zoom_. |
 | <img src="{{assetsURL}}/img/guide/footer/view_25.svg" alt="Une icône représentant la fonction « Basculer la visibilité »" />             | Basculer la visibilité             | Basculer la visibilité de la couche.                                                                                                                                               |
 | <img src="{{assetsURL}}/img/guide/layers/highlight_60.svg" alt="Une icône représentant la fonction « Couche mise en évidence »" />       | Couche mise en évidence            | Place la couche au premier plan, diminue l'opacité des autres couches et affiche le périmètre de la couche.                                                                        |
-| <img src="{{assetsURL}}/img/guide/layers/zoom_60.svg" alt="Une icône représentant la fonction « Zoom sur le périmètre de la couche »" /> | Zoom sur le périmètre de la couche | Déplace la carte et fait un zoom pour que le périmètre de la couche soit visible.                                                                                                  |
+| <img src="{{assetsURL}}/img/guide/layers/zoom_60.svg" alt="Une icône représentant la fonction « Zoom sur le périmètre de la couche »" /> | Zoom sur le périmètre de la couche | Déplace la carte et fait un zoom pour que le périmètre de la couche soit visible. _N.B. : Indisponible immédiatement après utilisation, jusqu'à ce que la vue de la carte ou la cible du zoom change_. |
 
 _N.B. : Lorsque la couche est cachée, les fonctions affectant la couche sur la carte sont désactivées et le texte de la couche est gris et en italique._
 
@@ -505,7 +506,7 @@ _N.B. : Les boutons accessibles dépendent de plusieurs facteurs, comme le type 
 | <img src="{{assetsURL}}/img/guide/layers/time_slider_30.svg" alt="Une icône représentant la fonction « Curseur Temporel »" />      | Accéder au panneau Curseur Temporel | Ouvre le panneau Curseur Temporel pour cette couche, vous permettant de visualiser les données temporelles.                                                                                 |
 | <img src="{{assetsURL}}/img/guide/layers/refresh_60.svg" alt="Une icône représentant la fonction « Réinitialiser la couche »" />   | Réinitialiser la couche             | Réinitialiser la couche dans sont état initial.                                                                                                                                             |
 | <img src="{{assetsURL}}/img/guide/layers/highlight_60.svg" alt="Une icône représentant la fonction « Couche mise en évidence »" /> | Couche mise en évidence             | Place la couche au premier plan, diminue l'opacité des autres couches et affiche le périmètre de la couche.                                                                                 |
-| <img src="{{assetsURL}}/img/guide/layers/zoom_60.svg" alt="Une icône représentant la fonction « Zoom sur la couche »" />           | Zoom sur la couche                  | Déplace la carte et fait un zoom pour que le périmètre de la couche soit visible.                                                                                                           |
+| <img src="{{assetsURL}}/img/guide/layers/zoom_60.svg" alt="Une icône représentant la fonction « Zoom sur la couche »" />           | Zoom sur la couche                  | Déplace la carte et fait un zoom pour que le périmètre de la couche soit visible. _N.B. : Indisponible immédiatement après utilisation, jusqu'à ce que la vue de la carte ou la cible du zoom change_. |
 | <img src="{{assetsURL}}/img/guide/layers/remove_25.svg" alt="Une icône représentant la fonction Retirer" />                        | Retirer                             | Retirer cette couche de la carte.                                                                                                                                                           |
 | Curseur                                                                                                                            | Opacité                             | Curseur permettant d'augmenter ou de diminuer l'opacité de la couche.                                                                                                                       |
 

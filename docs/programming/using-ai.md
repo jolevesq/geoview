@@ -23,6 +23,7 @@ This guide explains how the GeoView repository is set up for AI coding assistant
 - [Health Check](#health-check)
 - [Debugging AI Customizations](#debugging-ai-customizations)
 - [Tips and Good Practices](#tips-and-good-practices)
+- [See Also](#see-also)
 
 ## Quick Start
 
@@ -47,7 +48,7 @@ This guide explains how the GeoView repository is set up for AI coding assistant
 | 2    | **Default agent**               | Implement the fix. Paste the issue; name a specialist (for example `LayerExpert`) when the area is clear.                                                                                                                 |
 | 3    | **`BranchReview`** agent        | Check the branch against GeoView best practices and conventions, including duplicated or misplaced content in changed docs. Also records the change in the release tracker.                                               |
 | 4    | **`IssueReview`** agent         | Compare the final diff with the issue's proposed fix, capture lessons learned when they differ, and refine the release tracker entry using the issue.                                                                     |
-| 5    | **Release tracker** (automatic) | Steps 3 and 4 record the change in [RELEASE-CANDIDATE.md](./release-testing/RELEASE-CANDIDATE.md) for PR and release notes through `/update-release-candidate`. Run the skill yourself only if you skipped those reviews. |
+| 5    | **Release tracker** (automatic) | Steps 3 and 4 record the change in [RELEASE-CANDIDATE.md](programming/release-testing/RELEASE-CANDIDATE.md) for PR and release notes through `/update-release-candidate`. Run the skill yourself only if you skipped those reviews. |
 
 ### Why the default agent fixes the issue, not `IssueReview`
 
@@ -65,7 +66,7 @@ This guide explains how the GeoView repository is set up for AI coding assistant
 
 ## How the Pieces Fit Together
 
-```
+```text
 AGENTS.md                         ← tool-neutral entry point (any AI tool)
 .github/
 ├── copilot-instructions.md       ← always loaded: overview + index of specialist docs
@@ -98,7 +99,7 @@ These resources are complementary, not a mandatory chain where each one must be 
 1. **Load the repository guidance available to the AI tool.** `AGENTS.md` is the tool-neutral entry point; `.github/copilot-instructions.md` provides Copilot's project overview and specialist-doc index. Which files load automatically depends on the tool.
 2. **Apply matching scoped instructions.** Files in `.github/instructions/` add rules for the source files being edited; they point to deeper references where useful.
 3. **Identify the package and owning subsystem.** Use the subsystem index and, when helpful, a matching specialist agent to focus the investigation.
-4. **Read the relevant AI reference and public documentation.** `.github/ai/*.md` contains concise agent-focused patterns and lessons. `docs/programming/` and `docs/app/` explain architecture, behavior, and APIs for developers; consult them whenever they help, not only as a last resort. **Read the linked section, not the whole document:** the AI references link to specific headings, and agents read from that heading to the next one, expanding only when the section is not enough. This matters because several linked docs are long; `configuration-reference.md` alone is over 3,600 lines.
+4. **Read the relevant AI reference and public documentation.** `.github/ai/*.md` contains concise agent-focused patterns and lessons. `docs/programming/` and `docs/app/` explain architecture, behavior, and APIs for developers; consult them whenever they help, not only as a last resort. **Read the linked section, not the whole document:** the AI references link to specific headings, and agents read from that heading to the next one, expanding only when the section is not enough. This matters because several linked docs are long; `configuration-reference.md` alone is over 2,400 lines.
 5. **Search the code for existing implementations and follow the closest applicable patterns.** Not every task needs every instruction file, agent, or document.
 
 | Piece                     | Loaded when                                 | Size goal        |
@@ -107,6 +108,7 @@ These resources are complementary, not a mandatory chain where each one must be 
 | `AGENTS.md`               | Every request (tools that support it)       | ≤ 80 lines       |
 | Scoped instructions       | Only when a matching file is in context     | ≤ 400 lines each |
 | Specialist docs           | Only when an agent reads them for the task  | No hard limit    |
+| Custom agents             | When picked or delegated to                 | ≤ 300 lines each |
 | Skills                    | Only when invoked or matched by description | Short recipes    |
 
 ## Always-Loaded Instructions
@@ -126,6 +128,7 @@ Files in `.github/instructions/` carry a short rule set and an `applyTo` glob. T
 | `layers-config.instructions.md`     | Layer classes, config, types, schema files |
 | `ui-style-a11y.instructions.md`     | `.tsx`, `*-style.ts`, `ui/`, locales       |
 | `test-suite.instructions.md`        | `packages/geoview-test-suite/**`           |
+| `docs-links.instructions.md`        | Docs, package READMEs, issue templates     |
 
 Each file points to its matching specialist doc for the full details.
 
@@ -147,6 +150,7 @@ Each file points to its matching specialist doc for the full details.
 | `release-testing.md`    | Manual release-testing plan, sync rules, issue process                                 |
 | `build-deploy.md`       | Build, gh-pages, dependency auditing                                                   |
 | `packages.md`           | Package schema/defaults, lifecycle, translations, and package-specific runtime routing |
+| `documentation.md`      | Documentation ownership, behavior/implementation links, code blocks, AI summaries      |
 
 The deeper human-oriented docs in `docs/programming/` (this folder) remain the source for architecture explanations; the AI docs link to them rather than duplicate them.
 
@@ -236,7 +240,7 @@ merge. This skill does not replace BranchReview, DocUpdate, or IssueReview.
 
 ## Knowledge Upkeep
 
-Every agent is expected to keep the AI docs current. When an agent learns something new **and verified** in its area (a root cause, pitfall, non-obvious pattern or convention), it records it before finishing:
+Every agent is expected to keep the AI docs current. The canonical rules are in `AGENTS.md` → [Knowledge upkeep (all agents)](https://github.com/Canadian-Geospatial-Platform/geoview/blob/develop/AGENTS.md#knowledge-upkeep-all-agents); this section summarizes them. When an agent learns something new **and verified** in its area (a root cause, pitfall, non-obvious pattern or convention), it records it before finishing:
 
 | Kind of lesson                                   | Where it goes                                           |
 | ------------------------------------------------ | ------------------------------------------------------- |
@@ -267,10 +271,10 @@ The Copilot CLI (`copilot` command) reads the same files: `AGENTS.md`, `.github/
 | A rule for an area | Add shared detail to the matching public doc and link its section from `.github/ai/*.md`; add a brief scoped reminder only if it must apply on every edit                                           |
 | A specialist doc   | Create `.github/ai/<topic>.md` and add it to the index table in `copilot-instructions.md`                                                                                                           |
 | A custom agent     | Create `.github/agents/<PascalName>.agent.md` (flat, no subfolders) with `name:` equal to the file name and `description: "[Workflow\|Specialist] Use when: ..."`, plus a **Knowledge upkeep** line |
-| A skill            | Create `.github/skills/<kebab-name>/SKILL.md` with `name` and `description` frontmatter (start with "Use when ...") and list it in `AGENTS.md`                                                      |
+| A skill            | Create `.github/skills/<kebab-name>/SKILL.md` with `name` and `description` frontmatter (start with "Use when ..."); list it in `AGENTS.md` and the [skills table](#skills-workflows)               |
 | A gotcha           | Append a short entry to `.github/memories/repo/gotchas.md`                                                                                                                                          |
 
-**Agent naming convention:** names ending in `Expert`, `Explorer` or `Reviewer` are specialists; names ending in `Creator`, `Review` or `Update` are workflows.
+**Agent naming convention:** names ending in `Expert`, `Explorer`, `Reviewer` or `Architect` are specialists; names ending in `Creator`, `Review` or `Update` are workflows. `npm run ai:check` enforces these suffix-to-role matches. The canonical rules are in `AGENTS.md` → [Delegation policy](https://github.com/Canadian-Geospatial-Platform/geoview/blob/develop/AGENTS.md#delegation-policy).
 
 **Agent frontmatter options worth knowing:**
 
@@ -297,9 +301,9 @@ npm run ai:check
 It checks:
 
 - Size budgets for `copilot-instructions.md`, `AGENTS.md`, the scoped instruction files and agent files
-- Broken relative links **and heading anchors** in all AI markdown files, so renaming a public heading that an AI file links to fails the check (anchors use GitHub-style heading slugs; links inside code samples are ignored)
+- Broken links and heading anchors in AI Markdown and this guide, using the [renderer-specific linking rules](README.md#linking-rules). Run `npm run docs:check` from `packages/` for the full documentation scope.
 - Garbled characters from files re-saved with the wrong encoding
-- Agent frontmatter: `name` matches the file name, description starts with `[Workflow]` or `[Specialist]`, and the Knowledge upkeep line is present
+- Agent frontmatter: `name` matches the file name, description starts with `[Workflow] Use when: ` or `[Specialist] Use when: `, and the Knowledge upkeep line is present
 - Known agent-name suffixes agree with the declared role (`*Expert`/`*Explorer`/`*Reviewer`/`*Architect` for specialists; `*Creator`/`*Review`/`*Update` for workflows)
 - Skill frontmatter: `name` matches the folder (lowercase-hyphenated, at most 64 characters), description starts with "Use when" and is at most 1,024 characters, and the skill is listed in `AGENTS.md` and in this guide's skills table
 - Scoped-instruction frontmatter: `description` and `applyTo` are present, and `applyTo` is not `**` (which would load the file on every request). A glob that matches no files is reported as a warning, because that instruction can never load
@@ -311,12 +315,12 @@ Run it after editing any AI file and before opening a pull request.
 
 ## Debugging AI Customizations
 
-The shared `.vscode/settings.json` enables agent debug logging (`github.copilot.chat.agentDebugLog.fileLogging.enabled` and `chat.agentHost.agentDebugLog.enabled`).
+The shared `.vscode/settings.json` enables agent debug logging (`github.copilot.chat.agentDebugLog.fileLogging.enabled` and `chat.agentHost.agentDebugLog.enabled`). The canonical steps are in `AGENTS.md` → [Debugging AI customizations (VS Code)](https://github.com/Canadian-Geospatial-Platform/geoview/blob/develop/AGENTS.md#debugging-ai-customizations-vs-code).
 
 1. If you open the repository through a `.code-workspace` file, VS Code may ignore the folder settings. Add the same two keys to the workspace file's `settings` block (or to your User settings).
 2. Reload the window and start a **new** chat session.
 3. Run **Developer: Open Agent Debug Logs** (or Chat `...` → **Show Agent Debug Logs**).
-4. Check the **Discovery** events to see which instructions, skills and agents were loaded or skipped. The `/troubleshoot` skill can analyze the logs for you.
+4. Check the **Discovery** events to see which instructions, skills and agents were loaded or skipped. If your client provides a `/troubleshoot` chat command (it is not a repository skill), it can analyze the logs for you.
 
 The shared settings also exclude `packages/geoview-core/public/builds/` (stale bundles) and `common/temp/` from search, so the AI does not read outdated code.
 
@@ -332,6 +336,6 @@ The shared settings also exclude `packages/geoview-core/public/builds/` (stale b
 
 ## See Also
 
-- [Best Practices](best-practices.md) — Coding standards and conventions
-- [Controller Architecture](controller-architecture.md) — Controller and domain design
-- [Troubleshooting](troubleshooting.md) — Service-specific fixes and known issues
+- [Best Practices](programming/best-practices.md) — Coding standards and conventions
+- [Controller Architecture](programming/controller-architecture.md) — Controller and domain design
+- [Troubleshooting](programming/troubleshooting.md) — Service-specific fixes and known issues

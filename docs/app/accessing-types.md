@@ -4,24 +4,15 @@ GeoView provides the types used in the project for developers to use in their ow
 
 **The types are available at:**
 
-    https://github.com/Canadian-Geospatial-Platform/geoview/tree/types
-
-### If types are out of synch
-
-The types needs to be rebuild from time to time. To do this, follow this procedure
-
-```
-rush build
+```text
+https://github.com/Canadian-Geospatial-Platform/geoview/tree/types
 ```
 
-This will create a branch called `types` in your origin remote
+### How the types branch is updated
 
-**NOTE: the current workflow is not able to push to upstream so manual procedure is needed**
-Create a Pull Request to merge your origin types branch into upstream types.
+The types are hosted in the `types` branch, separate from the viewer code. A scheduled GitHub workflow (`type-build.yml`, every Friday and on manual dispatch) regenerates the declarations from the default branch and opens or updates a `new-types` → `types` pull request; the `types` branch changes when that pull request is merged. Running `rush build` locally only writes the declarations to the git-ignored `packages/geoview-core/types/` folder; it does not publish them.
 
-### How does it work
-
-The types are hosted in a different branch than the main viewer. When the code of the viewer is updated and the build command is executed, if there are any changes to the types in the viewer the types branch will get automatically updated with the latest build.
+If the published types are out of sync, a maintainer can run the workflow manually. See [Type publication](programming/ci-workflows.md#type-publication) for the details.
 
 ### Using the types in your own typescript project
 
@@ -38,13 +29,17 @@ Because the types branch is a node module package, you can install it as a dev d
 
 and run
 
-    npm install
+```bash
+npm install
+```
 
 #### Method 2: Install the package directly from command line
 
 You can install the package directly like how you install any other module, simply run in the command line:
 
-    npm install -D https://github.com/Canadian-Geospatial-Platform/geoview/tree/types
+```bash
+npm install -D https://github.com/Canadian-Geospatial-Platform/geoview/tree/types
+```
 
 ### Importing types in your project
 
@@ -52,7 +47,9 @@ To import types, you simply import it from the `geoview-core-types` module.
 
 In a typescript react project you can import types like this:
 
-    import { TypeWindow, TypeButtonPanel } from "geoview-core-types";
+```typescript
+import { TypeWindow, TypeButtonPanel } from 'geoview-core-types';
+```
 
 #### Recommendation:
 
@@ -60,7 +57,7 @@ It's recommended to set the type of the window object as `TypeWindow` to be able
 
 GeoView is exported to the window object so you should be able to do:
 
-```js
+```typescript
 const w = window as TypeWindow;
 const cgpv = w['cgpv'];
 ```
@@ -69,12 +66,16 @@ Once the types are mapped to cgpv, you should be able to use types on mapped obj
 
 ### Important - Updating the module in your project
 
-Because the types are hosted in a github branch and not [npmjs.com](npmjs.com), there is no version patching available each time a new build is pushed to the branch. Therefore, you need to uninstall and re-install the module regularly.
+Because the types are hosted in a github branch and not [npmjs.com](https://www.npmjs.com/), there is no version patching available each time a new build is pushed to the branch. Therefore, you need to uninstall and re-install the module regularly.
 
 To do that, in the root of your project, in a command line type:
 
-    npm uninstall geoview-core-types
+```bash
+npm uninstall geoview-core-types
+```
 
 Then re-install the module by typing:
 
-    npm install -D https://github.com/Canadian-Geospatial-Platform/geoview/tree/types
+```bash
+npm install -D https://github.com/Canadian-Geospatial-Platform/geoview/tree/types
+```

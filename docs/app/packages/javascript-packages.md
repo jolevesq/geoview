@@ -2,7 +2,7 @@
 
 > **⚠️ Legacy Approach:** This document describes vanilla JavaScript package development using an IIFE pattern and external script loading.
 >
-> **For Modern Development:** Use TypeScript and the monorepo structure described in [Core Package Development](./core-packages.md) for better type safety, tooling, and integration.
+> **For Modern Development:** Use TypeScript and the monorepo structure described in [Core Package Development](app/packages/core-packages.md) for better type safety, tooling, and integration.
 
 ## Overview
 
@@ -20,18 +20,18 @@ A package is a JavaScript file written inside an [IIFE](https://developer.mozill
   class MyPlugin {
     // Called when the plugin is added to a map
     onAdd() {
-      console.log("Plugin added to map:", this.mapViewer.mapId);
+      console.log('Plugin added to map:', this.mapViewer.mapId);
     }
 
     // Called when the plugin is removed from a map
     onRemove() {
-      console.log("Plugin removed from map:", this.mapViewer.mapId);
+      console.log('Plugin removed from map:', this.mapViewer.mapId);
     }
   }
 
   // Export the plugin class — the key must match the plugin ID
   window.geoviewPlugins = window.geoviewPlugins || {};
-  window.geoviewPlugins["my-plugin"] = MyPlugin;
+  window.geoviewPlugins['my-plugin'] = MyPlugin;
 })();
 ```
 
@@ -58,10 +58,10 @@ class MyPlugin {
   defaultTranslations() {
     return {
       en: {
-        MyPlugin: { title: "My Plugin" },
+        MyPlugin: { title: 'My Plugin' },
       },
       fr: {
-        MyPlugin: { title: "Mon Plugin" },
+        MyPlugin: { title: 'Mon Plugin' },
       },
     };
   }
@@ -86,8 +86,8 @@ Use `this.react.createElement` to create React elements without JSX:
 
     defaultTranslations() {
       return {
-        en: { CounterPlugin: { count: "Count" } },
-        fr: { CounterPlugin: { count: "Compter" } },
+        en: { CounterPlugin: { count: 'Count' } },
+        fr: { CounterPlugin: { count: 'Compter' } },
       };
     }
 
@@ -102,26 +102,26 @@ Use `this.react.createElement` to create React elements without JSX:
         const { t } = translate.useTranslation();
 
         return h(
-          "button",
+          'button',
           {
             onClick: () => setCount(count + 1),
           },
-          `${t("CounterPlugin.count")} ${count}`,
+          `${t('CounterPlugin.count')} ${count}`,
         );
       };
 
       // Button properties for the app bar
       const buttonProps = {
-        id: "counter-plugin",
-        "aria-label": "CounterPlugin.count",
-        tooltip: "Counter",
-        children: h("span", null, "+"),
+        id: 'counter-plugin',
+        'aria-label': 'CounterPlugin.count',
+        tooltip: 'Counter',
+        children: h('span', null, '+'),
         visible: true,
       };
 
       // Panel properties
       const panelProps = {
-        title: "Counter",
+        title: 'Counter',
         content: CounterComponent,
         width: 300,
       };
@@ -142,18 +142,18 @@ Use `this.react.createElement` to create React elements without JSX:
 
   // Export the plugin
   window.geoviewPlugins = window.geoviewPlugins || {};
-  window.geoviewPlugins["counter"] = CounterPlugin;
+  window.geoviewPlugins['counter'] = CounterPlugin;
 })();
 ```
 
 > **TypeScript Core Packages:** Monorepo TSX plugins (e.g., `geoview-drawer`, `geoview-swiper`) can import `useTranslation` directly:
 >
 > ```typescript
-> import { useTranslation } from "geoview-core/core/translation/i18n";
+> import { useTranslation } from 'geoview-core/core/translation/i18n';
 > const { t } = useTranslation<string>();
 > ```
 >
-> This avoids using `this.translate` and provides better type safety. See [Core Package Development](./core-packages.md).
+> This avoids using `this.translate` and provides better type safety. See [Core Package Development](app/packages/core-packages.md).
 
 ## Loading the Package
 
@@ -185,8 +185,8 @@ cgpv.api.plugin.addPlugin(pluginId, pluginClass, mapId, props);
 ```js
 cgpv.onMapInit((mapViewer) => {
   cgpv.api.plugin.addPlugin(
-    "counter",
-    window.geoviewPlugins["counter"],
+    'counter',
+    window.geoviewPlugins['counter'],
     mapViewer.mapId,
     { someOption: true },
   );
@@ -196,7 +196,7 @@ cgpv.onMapInit((mapViewer) => {
 ### Removing a Plugin
 
 ```js
-cgpv.api.plugin.removePlugin("counter", "mapId");
+cgpv.api.plugin.removePlugin('counter', 'mapId');
 ```
 
 ## Loading Bundled Core Packages
@@ -245,7 +245,7 @@ The viewer is bundled with core packages. Load them by adding their ID to the ap
 
 ## See Also
 
-- **[Core Package Development](./core-packages.md)** - Modern TypeScript package development (recommended)
-- **[Core Packages Reference](./geoview-core-packages.md)** - API reference for all bundled packages
+- **[Core Package Development](app/packages/core-packages.md)** - Modern TypeScript package development (recommended)
+- **[Packages Overview](app/packages/README.md)** - Bundled packages and links to their READMEs
 - **[Controllers API](app/events/controllers.md)** - Controllers for performing actions
 - **[API Reference](app/api/api.md)** - Main API methods

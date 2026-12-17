@@ -6,7 +6,7 @@
 
 ## Overview
 
-The `API` class is the main entry point for interacting with GeoView functionality. It provides methods for creating, reloading, and deleting map viewers, and gives access to layer management, plugins, and utility functions.
+After the GeoView script loads, access the main API through `cgpv.api` (`window.cgpv.api`). It provides methods for creating, reloading, and deleting map viewers, and gives access to layer management, plugins, and utility functions.
 
 ## Properties
 
@@ -17,7 +17,7 @@ The `API` class is the main entry point for interacting with GeoView functionali
 | `plugin`    | `typeof Plugin`    | Access to package functionality                |
 | `utilities` | `Object`           | Collection of utility functions                |
 
-**Important Note:** Internally we use the term plugins for api reference but package when we use it as a working plugin.
+Internally, GeoView uses `plugin` in API names and `package` for the corresponding extension package.
 
 ---
 
@@ -27,19 +27,19 @@ The `API` class is the main entry point for interacting with GeoView functionali
 
 ```typescript
 const mapViewer = await cgpv.api.createMapFromConfig(
-  "mapDiv",
+  'mapDiv',
   JSON.stringify({
     map: {
-      interaction: "dynamic",
+      interaction: 'dynamic',
       viewSettings: {
         projection: 3978,
         initialView: { zoomAndCenter: [4, [-95, 55]] },
       },
-      basemapOptions: { basemapId: "transport", shaded: true },
+      basemapOptions: { basemapId: 'transport', shaded: true },
     },
-    theme: "dark",
+    theme: 'dark',
   }),
-  800,
+  800
 );
 ```
 
@@ -49,33 +49,40 @@ Use `createMapFromConfigFast()` to return immediately without waiting for the ma
 
 ```typescript
 // Reload with a new config
-await cgpv.api.reload("mapId", newConfig);
+await cgpv.api.reload('mapId', newConfig);
 
 // Reload using current state (e.g., after language change)
-await cgpv.api.reloadWithCurrentState("mapId");
+await cgpv.api.reloadWithCurrentState('mapId');
 ```
 
 ### Deleting a Map
 
 ```typescript
-await cgpv.api.deleteMapViewer("mapId", true); // true = also remove the div
+await cgpv.api.deleteMapViewer('mapId', true); // true = also remove the div
 ```
 
 ### Accessing a Map Viewer
 
+Use the map container's HTML `id` to look up its viewer. If you do not know the ID, list the registered maps with `getMapViewerIds()`.
+
 ```typescript
-// Synchronous — throws if not found
-const mapViewer = cgpv.api.getMapViewer("mapId");
-
-// Asynchronous — waits for the map to be created
-const mapViewer = await cgpv.api.getMapViewerAsync("mapId");
-
-// Check existence
-if (cgpv.api.hasMapViewer("mapId")) { ... }
-
-// List all map IDs
 const ids = cgpv.api.getMapViewerIds();
+const isRegistered = cgpv.api.hasMapViewer('mapId');
 ```
+
+Use `getMapViewer()` when you know the map is registered; it throws if the ID is not found.
+
+```typescript
+const mapViewer = cgpv.api.getMapViewer('mapId');
+```
+
+If map creation is still in progress, `getMapViewerAsync()` waits for the viewer to be registered. If your code needs the map to be ready, call `await mapViewer.waitForMapReady()` on the returned viewer or, for maps rendered by `cgpv.init()`, use the [`cgpv.onMapReady` lifecycle callback](app/api/cgpv.md#typical-usage). A ready map can still be loading its layers; see [Lifecycle Events](app/events/map-events.md#lifecycle-events).
+
+```typescript
+const mapViewer = await cgpv.api.getMapViewerAsync('mapId');
+```
+
+For actions you can take with the returned viewer, see the [MapViewer API](app/api/map-viewer-api.md) and [Layer API](app/api/layer-api.md).
 
 ### Utilities
 
@@ -91,8 +98,8 @@ cgpv.api.utilities.date; // Date management utilities
 ## See Also
 
 - **[API — TypeDoc](https://canadian-geospatial-platform.github.io/geoview/public/docs/typedoc/classes/API.html)** — Complete method reference
-- [cgpv.md](cgpv.md) — Global cgpv object documentation
-- [map-viewer-api.md](map-viewer-api.md) — MapViewer instance methods
-- [layer-api.md](layer-api.md) — Layer management API
+- [app/api/cgpv.md](app/api/cgpv.md) — Global cgpv object documentation
+- [app/api/map-viewer-api.md](app/api/map-viewer-api.md) — MapViewer instance methods
+- [app/api/layer-api.md](app/api/layer-api.md) — Layer management API
 - [controllers.md](app/events/controllers.md) — Controllers API documentation
-- [api-utilities.md](utilities.md) — Utilities documentation
+- [API Utilities](app/api/utilities.md) — Utilities documentation

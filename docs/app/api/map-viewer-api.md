@@ -17,10 +17,10 @@ the focusable map target. Static maps disable map interactions.
 
 ```typescript
 // Synchronous — throws if not found
-const mapViewer = cgpv.api.getMapViewer("mapId");
+const mapViewer = cgpv.api.getMapViewer('mapId');
 
 // Asynchronous — waits until available
-const mapViewer = await cgpv.api.getMapViewerAsync("mapId");
+const mapViewer = await cgpv.api.getMapViewerAsync('mapId');
 ```
 
 ---
@@ -32,19 +32,21 @@ const mapViewer = await cgpv.api.getMapViewerAsync("mapId");
 ```typescript
 // Language, theme, projection
 mapViewer.getDisplayLanguage(); // 'en' | 'fr'
-mapViewer.getDisplayTheme(); // 'light' | 'dark'
+mapViewer.getDisplayTheme(); // 'geo.ca' | 'canada.ca' | 'light' | 'dark'
 mapViewer.getProjection(); // OL Projection object
 mapViewer.getMapState(); // Full state (projection, zoom, center, etc.)
 mapViewer.getView(); // OL View object
 
-// Center and size (async — waits for render)
-const center = await mapViewer.getCenter();
-const size = await mapViewer.getMapSize();
+// Center and size
+const center = mapViewer.getView().getCenter(); // View center, in the map projection
+const size = mapViewer.map.getSize(); // [width, height] in pixels (OpenLayers map)
+const crosshair = mapViewer.getViewportCenterPosition(); // { lonlat, projected, pixel } at the full viewport center
+await mapViewer.waitForMoveEnd(); // Resolves once any current pan/zoom has ended
 
 // Set state
-mapViewer.setCenter([-75.6972, 45.4215]);
+mapViewer.setCenter([-75.6972, 45.4215]); // lon/lat
 mapViewer.setMapZoomLevel(10);
-mapViewer.setExtent([-76.1, 45.1, -75.2, 45.7]);
+// There is no setExtent(): use zoomToExtent() or zoomToLonLatExtentOrCoordinate() (see Map Actions)
 mapViewer.setView({
   projection: 3857,
   initialView: { zoomAndCenter: [10, [-75.6972, 45.4215]] },
@@ -53,16 +55,16 @@ mapViewer.setView({
 });
 
 // Language, projection, theme
-await mapViewer.setLanguage("fr", true); // true = reload layers
-await mapViewer.setProjection(3857);
-mapViewer.setTheme("dark");
+await mapViewer.setLanguage('fr', true); // true = also reload GeoCore layers in the new language
+mapViewer.setProjection(3857); // Returns false if the projection code is not supported
+mapViewer.setTheme('dark');
 ```
 
 ### Map Actions
 
 ```typescript
-// Zoom
-await mapViewer.zoomToExtent([-76.1, 45.1, -75.2, 45.7], {
+// Zoom: zoomToExtent(extent, useAnimation, options) expects an extent in the map projection
+await mapViewer.zoomToExtent(mapViewer.convertExtentLonLatToMapProj([-76.1, 45.1, -75.2, 45.7]), true, {
   padding: [100, 100, 100, 100],
   maxZoom: 11,
 });
@@ -72,23 +74,25 @@ await mapViewer.zoomToLonLatExtentOrCoordinate([-75.6972, 45.4215]);
 mapViewer.addComponent('custom-id', <CustomComponent />);
 mapViewer.removeComponent('custom-id');
 
-// Refresh, reload, delete
-await mapViewer.refreshLayers();
-await mapViewer.reload();
-await mapViewer.delete(false);
+// Refresh the sources of all layers (synchronous)
+mapViewer.layer.refreshLayers();
 
 // Wait for all layers to reach a status
-const count = await mapViewer.waitAllLayersStatus('loaded');
+const count = await mapViewer.layer.waitForAllLayersStatus('loaded');
 
 // Create config from current state
 const config = mapViewer.createMapConfigFromMapState();
+
+// Reload or delete the map through cgpv.api (both delete the current MapViewer instance)
+const newMapViewer = await cgpv.api.reload('mapId'); // Optional 2nd argument: a new config
+await cgpv.api.deleteMapViewer('mapId', false); // false = keep the map div
 ```
 
 ### Saving and Restoring Map Configuration
 
 `createMapConfigFromMapState()` captures selected current state as a reusable map configuration. It includes view/projection/rotation and basemap settings, layer order and supported layer settings such as visibility, opacity, and styles, UI configuration, and state from supported initialized packages. This is a richer persistence mechanism than the parameters supported by a shareable URL, not a serialization of the entire browser session.
 
-The host application serializes the returned configuration as JSON and provides file download/upload or another storage mechanism. Reload the saved JSON text or a configuration URL through [`createMapFromConfig`](api.md#creating-a-map), use `data-config-url` as described in [Creating Maps](../config/create-map.md), or parse the saved JSON and pass the configuration object to [`cgpv.api.reload`](api.md#reloading-a-map) to replace an existing map. `reloadWithCurrentState` captures and recreates the map directly; it does not save a configuration file.
+The host application serializes the returned configuration as JSON and provides file download/upload or another storage mechanism. Reload the saved JSON text or a configuration URL through [`createMapFromConfig`](app/api/api.md#creating-a-map), use `data-config-url` as described in [Creating Maps](app/config/create-map.md), or parse the saved JSON and pass the configuration object to [`cgpv.api.reload`](app/api/api.md#reloading-a-map) to replace an existing map. `reloadWithCurrentState` captures and recreates the map directly; it does not save a configuration file.
 
 The configuration references data/services rather than bundling their contents. It is not a backup of query results, drawing geometries, credentials, arbitrary host/plugin state, or every live filter/interaction. The target map container supplies its identity and language. The AOI package's curated geographic destinations are separate from this API-based persistence workflow. See the [MapViewer](https://canadian-geospatial-platform.github.io/geoview/public/docs/typedoc/classes/MapViewer.html) and [API](https://canadian-geospatial-platform.github.io/geoview/public/docs/typedoc/classes/API.html) TypeDoc references for full method contracts and options.
 
@@ -216,93 +220,21 @@ that cannot define an orientation reject with the errors documented in TypeDoc.
 ```typescript
 const select = mapViewer.initSelectInteractions();
 const extent = mapViewer.initExtentInteractions();
-const draw = mapViewer.initDrawInteractions("my-geometries", "Polygon", {
-  strokeColor: "blue",
-  fillColor: "rgba(0, 0, 255, 0.2)",
+const draw = mapViewer.initDrawInteractions('my-geometries', 'Polygon', {
+  strokeColor: 'blue',
+  fillColor: 'rgba(0, 0, 255, 0.2)',
 });
-const modify = mapViewer.initModifyInteractions("my-geometries", {
-  strokeColor: "red",
+const modify = mapViewer.initModifyInteractions('my-geometries', {
+  strokeColor: 'red',
 });
-const snap = mapViewer.initSnapInteractions("my-geometries");
+const snap = mapViewer.initSnapInteractions('my-geometries');
 ```
 
 ---
 
 ## Event Handling
 
-Events use the [EventHelper delegate pattern](programming/event-helper.md). Each event has `onXxx()` / `offXxx()` pairs.
-
-### Lifecycle Events
-
-```typescript
-mapViewer.onMapInit((sender) => {
-  console.log("Map initialized:", sender.mapId);
-});
-
-mapViewer.onMapReady((sender) => {
-  console.log("Map ready:", sender.mapId);
-});
-
-mapViewer.onMapLayersProcessed((sender) => {
-  console.log("All layers processed");
-});
-
-mapViewer.onMapLayersLoaded((sender) => {
-  console.log("All layers loaded");
-});
-```
-
-### Interaction Events
-
-```typescript
-mapViewer.onMapSingleClick((sender, payload) => {
-  console.log("Clicked at:", payload.lonlat, "Pixel:", payload.pixel);
-});
-
-mapViewer.onMapMoveEnd((sender, payload) => {
-  console.log("Map moved to:", payload.lonlat);
-});
-
-mapViewer.onMapPointerMove((sender, payload) => {
-  console.log("Pointer at:", payload.lonlat);
-});
-
-mapViewer.onMapPointerStop((sender, payload) => {
-  console.log("Pointer stopped at:", payload.lonlat);
-});
-
-mapViewer.onMapZoomEnd((sender, payload) => {
-  console.log("Zoom level:", payload.zoom);
-});
-
-mapViewer.onMapRotation((sender, payload) => {
-  console.log("Rotation:", payload.rotation);
-});
-
-mapViewer.onMapChangeSize((sender, payload) => {
-  console.log("New size:", payload.size);
-});
-```
-
-### State Change Events
-
-```typescript
-mapViewer.onMapProjectionChanged((sender, payload) => {
-  console.log("Projection:", payload.projection.getCode());
-});
-
-mapViewer.onMapLanguageChanged((sender, payload) => {
-  console.log("Language:", payload.language);
-});
-
-mapViewer.onMapComponentAdded((sender, payload) => {
-  console.log("Component added:", payload.mapComponentId);
-});
-
-mapViewer.onMapComponentRemoved((sender, payload) => {
-  console.log("Component removed:", payload.mapComponentId);
-});
-```
+For map lifecycle, view, state, and component events, see the [Map Events catalog](app/events/map-events.md). It documents when to register listeners and how to remove them.
 
 Geometries in your own geometry groups are not reprojected for you. In an `onMapProjectionChanged` handler, transform them once
 with `geometry.transform(payload.previousProjection, payload.projection)`, as the core Drawer and Measure tools do. To measure them,
@@ -314,17 +246,17 @@ projections such as EPSG:3978.
 
 ## Best Practices
 
-1. **Access after initialization** — Always access MapViewer methods after the map has been initialized
+1. **Access after initialization** — Always access MapViewer methods after the map has been initialized. Map readiness (`onMapReady`, `waitForMapReady()`) does not mean layers are loaded; wait for `onMapLayersLoaded` or `layer.waitForAllLayersStatus('loaded')` when you need them (see [Map Events](app/events/map-events.md#lifecycle-events))
 2. **Error handling** — Include error handling when using methods that may throw
 3. **Performance** — Be mindful when calling methods that trigger redraws
-4. **Cleanup** — Call `cgpv.api.deleteMapViewer(mapId)` when dynamically destroying maps
+4. **Cleanup** — Call `cgpv.api.deleteMapViewer(mapId, deleteContainer)` when dynamically destroying maps; `mapViewer.delete()` alone does not unmount the map
 
 ---
 
 ## See Also
 
 - **[MapViewer — TypeDoc](https://canadian-geospatial-platform.github.io/geoview/public/docs/typedoc/classes/MapViewer.html)** — Complete method reference
-- [API Reference](api.md) — Main API entry points
-- [Layer API](layer-api.md) — Layer management
-- [Geometry API](geometry-api.md) — Vector geometry operations
+- [API Reference](app/api/api.md) — Main API entry points
+- [Layer API](app/api/layer-api.md) — Layer management
+- [Geometry API](app/api/geometry-api.md) — Vector geometry operations
 - [Controllers](app/events/controllers.md) — Controllers API documentation

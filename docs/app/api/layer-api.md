@@ -9,15 +9,11 @@ The `LayerApi` class provides methods for managing map layers in GeoView — add
 ## Accessing the Layer API
 
 ```typescript
-const mapViewer = cgpv.api.getMapViewer("mapId");
+const mapViewer = cgpv.api.getMapViewer('mapId');
 const layerApi = mapViewer.layer;
 ```
 
-## Layer Types Supported
-
-- **Vector:** GeoJSON, WFS, OGC Feature, ESRI Feature, CSV, KML, WKB
-- **Raster:** WMS, ESRI Dynamic, ESRI Image, XYZ Tiles, Vector Tiles, Image Static
-- **Special:** GeoCore, GeoPackage, Shapefile, RCS
+For the supported layer types and their behavior, see the [Layers guide](app/layers/layers.md#layer-types-reference). The configuration reference lists the accepted [`geoviewLayerType` values](app/config/configuration-reference.md#geoviewlayertype-required).
 
 ---
 
@@ -27,11 +23,11 @@ const layerApi = mapViewer.layer;
 
 ```typescript
 const result = mapViewer.layer.addGeoviewLayer({
-  geoviewLayerId: "myLayer",
-  geoviewLayerName: "My WMS Layer",
-  geoviewLayerType: "ogcWms",
-  metadataAccessPath: "https://example.com/wms",
-  listOfLayerEntryConfig: [{ layerId: "layer1", layerName: "Layer 1" }],
+  geoviewLayerId: 'myLayer',
+  geoviewLayerName: 'My WMS Layer',
+  geoviewLayerType: 'ogcWms',
+  metadataAccessPath: 'https://example.com/wms',
+  listOfLayerEntryConfig: [{ layerId: 'layer1', layerName: 'Layer 1' }],
 });
 ```
 
@@ -39,17 +35,17 @@ const result = mapViewer.layer.addGeoviewLayer({
 
 ```typescript
 await mapViewer.layer.addGeoviewLayerByGeoCoreUUID(
-  "12345678-1234-1234-1234-123456789012",
+  '12345678-1234-1234-1234-123456789012',
 );
 ```
 
 GeoCore `listOfLayerEntryConfig` resolution follows the [complete-list precedence and inline-group
-override rules](../config/configuration-reference.md#listoflayerentryconfig-optional).
+override rules](app/config/configuration-reference.md#listoflayerentryconfig-optional).
 
 ### Removing Layers
 
 ```typescript
-mapViewer.layer.removeLayerUsingPath("myLayer");
+mapViewer.layer.removeLayerUsingPath('myLayer');
 mapViewer.layer.removeAllGeoviewLayers();
 ```
 
@@ -57,18 +53,18 @@ mapViewer.layer.removeAllGeoviewLayers();
 
 ```typescript
 // Safe retrieval (returns undefined if not found)
-const layer = mapViewer.layer.getGeoviewLayerIfExists("myLayer");
+const layer = mapViewer.layer.getGeoviewLayerIfExists('myLayer');
 
 // Throws if not found
-const layer = mapViewer.layer.getGeoviewLayer("myLayer");
+const layer = mapViewer.layer.getGeoviewLayer('myLayer');
 
 // First layer under a root id (e.g. a GeoCore UUID whose `uuid/<layerId>` path is resolved at runtime)
 // Throws if none found; use the IfExists variant for a safe undefined return
 const layer = mapViewer.layer.getGeoviewLayerByRootId(
-  "ccc75c12-5acc-4a6a-959f-ef6f621147b9",
+  'ccc75c12-5acc-4a6a-959f-ef6f621147b9',
 );
 const maybeLayer = mapViewer.layer.getGeoviewLayerByRootIdIfExists(
-  "ccc75c12-5acc-4a6a-959f-ef6f621147b9",
+  'ccc75c12-5acc-4a6a-959f-ef6f621147b9',
 );
 
 // All layers, filtered variants
@@ -82,10 +78,10 @@ const roots = mapViewer.layer.getGeoviewLayersRoot(); // Root-level only
 
 ```typescript
 // Toggle
-mapViewer.layer.setOrToggleLayerVisibility("myLayer");
+mapViewer.layer.setOrToggleLayerVisibility('myLayer');
 
 // Set explicitly
-mapViewer.layer.setOrToggleLayerVisibility("myLayer", true);
+mapViewer.layer.setOrToggleLayerVisibility('myLayer', true);
 
 // All layers
 mapViewer.layer.setAllLayersVisibility(false);
@@ -97,23 +93,23 @@ await mapViewer.layer.setItemVisibility(layerPath, item, true, true);
 ### Opacity
 
 ```typescript
-mapViewer.layer.setLayerOpacity("myLayer", 0.5);
+mapViewer.layer.setLayerOpacity('myLayer', 0.5);
 ```
 
 ### Highlighting
 
 ```typescript
-mapViewer.layer.highlightLayer("myLayer");
+mapViewer.layer.highlightLayer('myLayer');
 mapViewer.layer.removeHighlightLayer();
-mapViewer.layer.removeLayerHighlights("myLayer");
+mapViewer.layer.removeLayerHighlights('myLayer');
 ```
 
 ### Layer Properties
 
 ```typescript
-mapViewer.layer.setLayerName("myLayer", "New Name");
-mapViewer.layer.setLayerQueryable("myLayer", true);
-mapViewer.layer.setLayerHoverable("myLayer", true);
+mapViewer.layer.setLayerName('myLayer', 'New Name');
+mapViewer.layer.setLayerQueryable('myLayer', true);
+mapViewer.layer.setLayerHoverable('myLayer', true);
 ```
 
 ### GeoJSON Source Update
@@ -144,7 +140,7 @@ Projection-input maintenance notes: [GeoJSON injection and projection objects](h
 ### Zoom to Layer
 
 ```typescript
-await mapViewer.layer.zoomToLayerExtent("myLayer", {
+await mapViewer.layer.zoomToLayerExtent('myLayer', {
   padding: [50, 50, 50, 50],
   duration: 1000,
 });
@@ -154,31 +150,31 @@ await mapViewer.layer.zoomToLayerExtent("myLayer", {
 
 ```typescript
 mapViewer.layer.redefineFeatureFields(
-  "myLayer",
-  ["Population", "Area", "Density"],
-  "alias",
+  'myLayer',
+  ['Population', 'Area', 'Density'],
+  'alias',
 );
 
 mapViewer.layer.replaceFeatureOutfields(
-  "myLayer",
-  ["string", "number", "number"],
-  ["name", "population", "area"],
-  ["Name", "Population", "Area (km²)"],
+  'myLayer',
+  ['string', 'number', 'number'],
+  ['name', 'population', 'area'],
+  ['Name', 'Population', 'Area (km²)'],
 );
 ```
 
 ### Layer Configuration Access
 
 ```typescript
-const config = mapViewer.layer.getLayerEntryConfig("myLayer"); // throws if not found
-const config = mapViewer.layer.getLayerEntryConfigIfExists("myLayer"); // returns undefined
+const config = mapViewer.layer.getLayerEntryConfig('myLayer'); // throws if not found
+const config = mapViewer.layer.getLayerEntryConfigIfExists('myLayer'); // returns undefined
 const allConfigs = mapViewer.layer.getLayerEntryConfigs();
 ```
 
 ### OpenLayers Layer Access
 
 ```typescript
-const olLayer = await mapViewer.layer.getOLLayerAsync("myLayer", 5000);
+const olLayer = await mapViewer.layer.getOLLayerAsync('myLayer', 5000);
 ```
 
 > **⚠️ Prefer GeoView layers over raw OpenLayers layers.**
@@ -189,83 +185,13 @@ const olLayer = await mapViewer.layer.getOLLayerAsync("myLayer", 5000);
 
 ## Event Handling
 
-The Layer API exposes events via the [EventHelper delegate pattern](programming/event-helper.md). Each event has an `onXxx()` to subscribe and `offXxx()` to unsubscribe.
-
-### Layer Lifecycle Events
-
-```typescript
-// Layer created
-mapViewer.layer.onLayerCreated((sender, event) => {
-  console.log("Layer created:", event.layerPath);
-});
-
-// First load
-mapViewer.layer.onLayerFirstLoaded((sender, event) => { ... });
-
-// Loading / Loaded
-mapViewer.layer.onLayerLoading((sender, event) => { ... });
-mapViewer.layer.onLayerLoaded((sender, event) => { ... });
-
-// All layers finished loading
-mapViewer.layer.onLayerAllLoaded((sender, event) => {
-  console.log("All layers loaded");
-});
-
-// Error
-mapViewer.layer.onLayerError((sender, event) => {
-  console.error("Layer error:", event.layerPath, event.error);
-});
-```
-
-### Status and Visibility Events
-
-```typescript
-mapViewer.layer.onLayerStatusChanged((sender, event) => {
-  console.log(`Layer ${event.layerPath} status: ${event.status}`);
-});
-
-mapViewer.layer.onLayerVisibilityToggled((sender, event) => {
-  console.log(`Layer ${event.layerPath} visible: ${event.visible}`);
-});
-
-mapViewer.layer.onLayerItemVisibilityToggled((sender, event) => { ... });
-```
-
-### Configuration Events
-
-```typescript
-mapViewer.layer.onLayerConfigAdded((sender, event) => { ... });
-mapViewer.layer.onLayerConfigRemoved((sender, event) => { ... });
-mapViewer.layer.onLayerConfigError((sender, event) => { ... });
-```
-
-### Cleaning Up Listeners
-
-```typescript
-const handler = (sender, event) => { ... };
-mapViewer.layer.onLayerLoaded(handler);
-// Later:
-mapViewer.layer.offLayerLoaded(handler);
-```
+Layer events use paired `on...` and `off...` methods. For the event catalog, registration examples, and cleanup guidance, see [Layer Events](app/events/layer-events.md).
 
 ---
 
 ## Layer Sets
 
-The Layer API maintains specialized layer sets for different query purposes:
-
-| Layer Set                  | Purpose                              |
-| -------------------------- | ------------------------------------ |
-| `legendsLayerSet`          | Legend/symbology data                |
-| `featureInfoLayerSet`      | Feature info from map clicks         |
-| `allFeatureInfoLayerSet`   | All features (data tables, exports)  |
-| `hoverFeatureInfoLayerSet` | Feature info under cursor (tooltips) |
-
-```typescript
-const legendsLayerSet = mapViewer.layer.legendsLayerSet;
-```
-
-For details, see the [Layer Sets Guide](./layersets.md).
+The Layer API exposes layer sets for legends, click and hover queries, and all-feature results. See the [Layer Sets Guide](app/layers/layersets.md) for their purpose and the [Layer Set Events](app/events/layerset-events.md) page for update and query events.
 
 ---
 
@@ -275,10 +201,10 @@ Methods that require a layer to exist throw typed errors. Use `*IfExists()` vari
 
 ```typescript
 try {
-  const layer = mapViewer.layer.getGeoviewLayer("nonexistent");
+  const layer = mapViewer.layer.getGeoviewLayer('nonexistent');
 } catch (error) {
   if (error instanceof LayerNotFoundError) {
-    console.error("Layer not found");
+    console.error('Layer not found');
   }
 }
 ```
@@ -298,8 +224,8 @@ try {
 ## See Also
 
 - **[LayerApi — TypeDoc](https://canadian-geospatial-platform.github.io/geoview/public/docs/typedoc/classes/LayerApi.html)** — Complete method reference
-- [Layer Sets Guide](./layersets.md) — Working with layer sets
+- [Layer Sets Guide](app/layers/layersets.md) — Working with layer sets
 - [Controllers API](app/events/controllers.md) — Controllers for performing actions
 - [Configuration Reference](app/config/configuration-reference.md) — Layer configuration options
-- [API Reference](api.md) — Main API entry points
-- [Map Viewer API](map-viewer-api.md) — MapViewer instance methods
+- [API Reference](app/api/api.md) — Main API entry points
+- [Map Viewer API](app/api/map-viewer-api.md) — MapViewer instance methods
