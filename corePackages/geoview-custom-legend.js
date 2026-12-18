@@ -1,4 +1,4 @@
-/*! Package:geoview-custom-legend: 2.3.0-dev.3c1b932 - "3c1b932eaad822629b40b4f9a7ca055e3c065675" - 2026-12-17T15:32:13.257Z */
+/*! Package:geoview-custom-legend: 2.3.0-dev.9d29ccf - "9d29ccff290b99b97b605030f39fa71413e47152" - 2026-12-18T14:03:20.522Z */
 "use strict";
 /*
  * ATTENTION: An "eval-source-map" devtool has been used.
